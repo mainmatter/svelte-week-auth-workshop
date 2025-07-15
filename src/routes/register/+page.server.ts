@@ -1,5 +1,6 @@
 import { db } from '$lib/server/db/index.js';
 import { user } from '$lib/server/db/schema';
+import { sha_256 } from '$lib/utils';
 import { fail, isRedirect, redirect } from '@sveltejs/kit';
 
 export const actions = {
@@ -17,7 +18,7 @@ export const actions = {
 				.insert(user)
 				.values({
 					id: crypto.randomUUID(),
-					password,
+					password: await sha_256(password),
 					username
 				})
 				.execute();

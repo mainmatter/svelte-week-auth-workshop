@@ -23,7 +23,12 @@ export async function load({ cookies }) {
 
 			const [profile] = await db.select().from(user).where(eq(user.id, session.user_id)).execute();
 			if (profile) {
-				return { user: profile };
+				return {
+					user: {
+						id: profile.id,
+						username: profile.username
+					}
+				};
 			}
 		}
 	}

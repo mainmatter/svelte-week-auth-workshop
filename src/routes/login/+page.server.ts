@@ -19,7 +19,7 @@ export const actions = {
 				(await db
 					.select()
 					.from(user)
-					.where(and(eq(user.username, username), eq(user.password, password)))
+					.where(and(eq(user.username, username), eq(user.password, await sha_256(password))))
 					.execute()) ?? [];
 
 			if (!user_record) {
