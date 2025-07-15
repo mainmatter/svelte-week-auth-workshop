@@ -1,6 +1,7 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import '@picocss/pico/css/pico.min.css';
-	let { children } = $props();
+	let { children, data } = $props();
 </script>
 
 <header>
@@ -9,8 +10,13 @@
 			<li><strong><a href="/">Beutiful app</a></strong></li>
 		</ul>
 		<ul>
-			<li><a href="/login">Login</a></li>
-			<li><a href="/register">Register</a></li>
+			{#if data.user}
+				<li>{data.user.username}</li>
+				<li><form method="post" use:enhance action="/logout"><button>Logout</button></form></li>
+			{:else}
+				<li><a href="/login">Login</a></li>
+				<li><a href="/register">Register</a></li>
+			{/if}
 		</ul>
 	</nav>
 </header>
