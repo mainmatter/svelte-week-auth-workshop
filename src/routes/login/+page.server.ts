@@ -1,5 +1,5 @@
 import { db } from '$lib/server/db';
-import { user } from '$lib/server/db/schema';
+import { sessions, user } from '$lib/server/db/schema';
 import { fail, redirect } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
 
@@ -25,10 +25,18 @@ export const actions = {
 				return fail(401, { error: 'Invalid username or password.' });
 			}
 
-			cookies.set('user', user_record.id.toString(), {
+			const [inserted] = await db
+				.insert(sessions)
+				.values({
+					user_id: user_record.id
+				})
+				.returning();
+
+			cookies.set('user', inserted.id.toString(), {
 				path: '/'
 			});
-		} catch {
+		} catch (e) {
+			console.log(e);
 			return fail(500, { error: 'Failed to log in.' });
 		}
 		redirect(303, '/');

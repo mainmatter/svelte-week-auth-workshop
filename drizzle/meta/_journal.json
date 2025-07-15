@@ -15,6 +15,13 @@
       "when": 1752508283368,
       "tag": "0001_tan_molecule_man",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1752573533201,
+      "tag": "0002_jazzy_taskmaster",
+      "breakpoints": true
     }
   ]
 }
