@@ -22,6 +22,34 @@
       "when": 1752573533201,
       "tag": "0002_jazzy_taskmaster",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1752574347694,
+      "tag": "0003_past_spectrum",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1752574454157,
+      "tag": "0004_bouncy_warbird",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1752574998440,
+      "tag": "0005_dapper_blade",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1752577206743,
+      "tag": "0006_cute_mentallo",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,1 @@
+ALTER TABLE `sessions` ADD `secret` blob NOT NULL;

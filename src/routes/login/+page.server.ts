@@ -1,5 +1,6 @@
 import { db } from '$lib/server/db';
 import { sessions, user } from '$lib/server/db/schema';
+import { sha_256 } from '$lib/utils.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
 
@@ -25,14 +26,19 @@ export const actions = {
 				return fail(401, { error: 'Invalid username or password.' });
 			}
 
+			const secret = crypto.randomUUID();
+			const hashed_secret = await sha_256(secret);
+
 			const [inserted] = await db
 				.insert(sessions)
 				.values({
-					user_id: user_record.id
+					id: crypto.randomUUID(),
+					user_id: user_record.id,
+					secret: hashed_secret
 				})
 				.returning();
 
-			cookies.set('user', inserted.id.toString(), {
+			cookies.set('user', inserted.id.toString() + '.' + secret, {
 				path: '/'
 			});
 		} catch (e) {

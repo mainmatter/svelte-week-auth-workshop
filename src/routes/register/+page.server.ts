@@ -16,6 +16,7 @@ export const actions = {
 			await db
 				.insert(user)
 				.values({
+					id: crypto.randomUUID(),
 					password,
 					username
 				})
