@@ -57,6 +57,13 @@
       "when": 1752589587759,
       "tag": "0007_sour_black_knight",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1752591276347,
+      "tag": "0008_keen_tarantula",
+      "breakpoints": true
     }
   ]
 }

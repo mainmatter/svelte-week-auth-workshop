@@ -1,6 +1,6 @@
 import { db } from '$lib/server/db/index.js';
 import { user, sessions } from '$lib/server/db/schema.js';
-import { sha_256 } from '$lib/utils.js';
+import { equal, sha_256 } from '$lib/utils.js';
 import { eq, desc } from 'drizzle-orm';
 
 export async function load({ cookies }) {
@@ -32,15 +32,4 @@ export async function load({ cookies }) {
 			}
 		}
 	}
-}
-
-function equal(a: Uint8Array, b: Uint8Array): boolean {
-	if (a.byteLength !== b.byteLength) {
-		return false;
-	}
-	let c = 0;
-	for (let i = 0; i < a.byteLength; i++) {
-		c |= a[i] ^ b[i];
-	}
-	return c === 0;
 }

@@ -1,6 +1,6 @@
 import { db } from '$lib/server/db';
 import { sessions, user } from '$lib/server/db/schema';
-import { sha_256 } from '$lib/utils.js';
+import { equal, sha_256 } from '$lib/utils.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
 
@@ -19,10 +19,15 @@ export const actions = {
 				(await db
 					.select()
 					.from(user)
-					.where(and(eq(user.username, username), eq(user.password, await sha_256(password))))
+					.where(and(eq(user.username, username)))
 					.execute()) ?? [];
 
 			if (!user_record) {
+				return fail(401, { error: 'Invalid username or password.' });
+			}
+
+			const hashed_password = await sha_256(password + user_record.salt);
+			if (!equal(new Uint8Array(user_record.password), new Uint8Array(hashed_password))) {
 				return fail(401, { error: 'Invalid username or password.' });
 			}
 

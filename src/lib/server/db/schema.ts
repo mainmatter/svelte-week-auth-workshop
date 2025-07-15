@@ -4,7 +4,8 @@ import { sqliteTable, text, blob } from 'drizzle-orm/sqlite-core';
 export const user = sqliteTable('user', {
 	id: text('id').primaryKey(),
 	username: text('username').notNull(),
-	password: blob({ mode: 'buffer' }).notNull().$type<ArrayBuffer>()
+	password: blob({ mode: 'buffer' }).notNull().$type<ArrayBuffer>(),
+	salt: text('salt').notNull()
 });
 
 export const sessions = sqliteTable('sessions', {

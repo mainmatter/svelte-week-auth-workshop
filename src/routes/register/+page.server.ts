@@ -14,12 +14,15 @@ export const actions = {
 		}
 
 		try {
+			const salt = crypto.randomUUID();
+
 			await db
 				.insert(user)
 				.values({
 					id: crypto.randomUUID(),
-					password: await sha_256(password),
-					username
+					password: await sha_256(password + salt),
+					username,
+					salt
 				})
 				.execute();
 			redirect(303, '/login');
