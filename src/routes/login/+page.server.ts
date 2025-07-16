@@ -1,10 +1,40 @@
 import { SIGN_KEY } from '$env/static/private';
+import { PUBLIC_GITHUB_CLIENT_ID } from '$env/static/public';
 import { db } from '$lib/server/db';
 import { sessions, user } from '$lib/server/db/schema';
 import { equal, sha_256 } from '$lib/utils.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
 import { SignJWT } from 'jose';
+import { generate_state, generate_code_verifier, generate_code_challenge } from '$lib/oauth.js';
+
+export async function load({ cookies }) {
+	const state = generate_state();
+	const code_verifier = generate_code_verifier();
+	const code_challenge = await generate_code_challenge(code_verifier);
+
+	cookies.set('oauth_state', state, {
+		path: '/',
+		httpOnly: true,
+		secure: true,
+		sameSite: 'lax',
+		maxAge: 60 * 10 // 10 minutes
+	});
+
+	cookies.set('oauth_code_verifier', code_verifier, {
+		path: '/',
+		httpOnly: true,
+		secure: true,
+		sameSite: 'lax',
+		maxAge: 60 * 10 // 10 minutes
+	});
+
+	const oauth_url = `https://github.com/login/oauth/authorize?scope=user:email&client_id=${PUBLIC_GITHUB_CLIENT_ID}&state=${state}&code_challenge=${code_challenge}&code_challenge_method=S256`;
+
+	return {
+		oauth_url
+	};
+}
 
 export const actions = {
 	login: async ({ request, cookies }) => {
@@ -29,7 +59,10 @@ export const actions = {
 			}
 
 			const hashed_password = await sha_256(password + user_record.salt);
-			if (!equal(new Uint8Array(user_record.password), new Uint8Array(hashed_password))) {
+			if (
+				!user_record.password ||
+				!equal(new Uint8Array(user_record.password), new Uint8Array(hashed_password))
+			) {
 				return fail(401, { error: 'Invalid username or password.' });
 			}
 
