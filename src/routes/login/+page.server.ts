@@ -1,8 +1,10 @@
+import { SIGN_KEY } from '$env/static/private';
 import { db } from '$lib/server/db';
 import { sessions, user } from '$lib/server/db/schema';
 import { equal, sha_256 } from '$lib/utils.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
+import { SignJWT } from 'jose';
 
 export const actions = {
 	login: async ({ request, cookies }) => {
@@ -43,7 +45,19 @@ export const actions = {
 				})
 				.returning();
 
-			cookies.set('user', inserted.id.toString() + '.' + secret, {
+			const secret_bytes = new TextEncoder().encode(SIGN_KEY);
+
+			const jwt = await new SignJWT({
+				id: user_record.id,
+				username: user_record.username,
+				session_id: inserted.id.toString()
+			})
+				.setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+				.setSubject(user_record.id)
+				.setExpirationTime('10s')
+				.sign(secret_bytes);
+
+			cookies.set('user', jwt, {
 				path: '/'
 			});
 		} catch (e) {
